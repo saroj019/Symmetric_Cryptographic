@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symmetric Cryptography</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --panel: #0f1318;
+    --border: #1e2a35;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff14;
+    --text: #c9d8e8;
+    --muted: #4a6070;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* Radial glow top center */
+  body::after {
+    content:'';
+    position:fixed;
+    top:-200px; left:50%;
+    transform:translateX(-50%);
+    width:800px; height:500px;
+    background: radial-gradient(ellipse, rgba(0,229,255,0.07) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .container {
+    position:relative;
+    z-index:1;
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px 80px;
+  }
+
+  /* ── HERO ── */
+  header {
+    padding: 64px 0 48px;
+    text-align:center;
+    position:relative;
+  }
+
+  .eyebrow {
+    font-family:'Share Tech Mono', monospace;
+    font-size:11px;
+    letter-spacing:6px;
+    color: var(--accent);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    opacity:0;
+    animation: fadeDown 0.6s 0.2s forwards;
+  }
+
+  h1 {
+    font-family:'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 110px);
+    line-height:0.9;
+    letter-spacing:3px;
+    color:#fff;
+    text-shadow: 0 0 60px rgba(0,229,255,0.2);
+    opacity:0;
+    animation: fadeDown 0.7s 0.4s forwards;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-family:'Crimson Pro', serif;
+    font-style:italic;
+    font-size:20px;
+    color: var(--muted);
+    margin-top:20px;
+    opacity:0;
+    animation: fadeDown 0.7s 0.6s forwards;
+  }
+
+  .hero-line {
+    width:1px; height:60px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    margin:40px auto 0;
+    opacity:0;
+    animation: fadeDown 0.7s 0.8s forwards;
+  }
+
+  /* ── WHAT IS IT ── */
+  .concept-box {
+    border:1px solid var(--border);
+    background: var(--panel);
+    padding:40px 48px;
+    position:relative;
+    margin-bottom:60px;
+    opacity:0;
+    animation: fadeUp 0.7s 1s forwards;
+  }
+
+  .concept-box::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+
+  .concept-box::after {
+    content:'[ CORE CONCEPT ]';
+    position:absolute;
+    top:-10px; left:32px;
+    font-size:10px;
+    letter-spacing:4px;
+    color: var(--accent);
+    background: var(--panel);
+    padding:0 8px;
+  }
+
+  .concept-box p {
+    font-family:'Crimson Pro', serif;
+    font-size:19px;
+    line-height:1.7;
+    color: var(--text);
+  }
+
+  .concept-box p strong {
+    color: #fff;
+    font-style:italic;
+  }
+
+  /* ── HOW IT WORKS diagram ── */
+  .section-label {
+    font-size:10px;
+    letter-spacing:6px;
+    color: var(--muted);
+    text-transform:uppercase;
+    margin-bottom:28px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .section-label::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: var(--border);
+  }
+
+  .flow-diagram {
+    display:flex;
+    align-items:center;
+    gap:0;
+    margin-bottom:70px;
+    overflow-x:auto;
+    padding-bottom:8px;
+  }
+
+  .flow-node {
+    flex-shrink:0;
+    background: var(--panel);
+    border:1px solid var(--border);
+    padding:20px 24px;
+    text-align:center;
+    position:relative;
+    min-width:130px;
+    transition: border-color 0.3s;
+  }
+  .flow-node:hover { border-color: var(--accent); }
+  .flow-node:hover .fn-icon { color: var(--accent); }
+
+  .fn-icon {
+    font-size:26px;
+    margin-bottom:10px;
+    display:block;
+    transition: color 0.3s;
+  }
+  .fn-label {
+    font-size:11px;
+    letter-spacing:2px;
+    color: var(--muted);
+    display:block;
+  }
+  .fn-value {
+    font-size:13px;
+    color:#fff;
+    display:block;
+    margin-top:4px;
+  }
+
+  .flow-arrow {
+    flex-shrink:0;
+    color: var(--accent);
+    font-size:20px;
+    padding:0 6px;
+    position:relative;
+  }
+
+  .flow-key {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.04);
+  }
+  .flow-key .fn-icon { color: var(--accent); }
+
+  .flow-cipher {
+    border-color: var(--accent2);
+    background: rgba(255,107,53,0.04);
+    min-width:170px;
+  }
+  .flow-cipher .fn-icon { color: var(--accent2); }
+
+  /* ── ALGORITHM CARDS ── */
+  .algo-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap:24px;
+    margin-bottom:70px;
+  }
+
+  .algo-card {
+    border:1px solid var(--border);
+    background: var(--panel);
+    padding:32px;
+    position:relative;
+    overflow:hidden;
+    cursor:default;
+    transition: border-color 0.35s, transform 0.25s;
+  }
+
+  .algo-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:3px; height:100%;
+    background: var(--card-accent, var(--accent));
+  }
+
+  .algo-card:hover {
+    border-color: var(--card-accent, var(--accent));
+    transform: translateY(-3px);
+  }
+
+  .algo-card:hover .algo-bg-num {
+    opacity:0.06;
+    transform: translate(10px, -10px) scale(1.05);
+  }
+
+  .algo-bg-num {
+    position:absolute;
+    bottom:-20px; right:-10px;
+    font-family:'Bebas Neue', sans-serif;
+    font-size:120px;
+    color:#fff;
+    opacity:0.03;
+    transition: all 0.5s;
+    pointer-events:none;
+    line-height:1;
+  }
+
+  .algo-tag {
+    display:inline-block;
+    font-size:9px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    padding:3px 10px;
+    border:1px solid;
+    border-color: var(--card-accent, var(--accent));
+    color: var(--card-accent, var(--accent));
+    margin-bottom:16px;
+  }
+
+  .algo-name {
+    font-family:'Bebas Neue', sans-serif;
+    font-size:36px;
+    color:#fff;
+    line-height:1;
+    margin-bottom:6px;
+    letter-spacing:1px;
+  }
+
+  .algo-full {
+    font-size:11px;
+    color: var(--muted);
+    letter-spacing:1px;
+    margin-bottom:20px;
+  }
+
+  .algo-desc {
+    font-family:'Crimson Pro', serif;
+    font-size:16px;
+    line-height:1.65;
+    color: var(--text);
+    margin-bottom:24px;
+  }
+
+  .algo-stats {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.02);
+    border:1px solid var(--border);
+    padding:10px 12px;
+  }
+
+  .stat-key {
+    font-size:9px;
+    letter-spacing:2px;
+    color: var(--muted);
+    display:block;
+    margin-bottom:4px;
+  }
+
+  .stat-val {
+    font-size:13px;
+    color:#fff;
+  }
+
+  /* ── MODES OF OPERATION ── */
+  .modes-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap:16px;
+    margin-bottom:70px;
+  }
+
+  .mode-card {
+    border:1px solid var(--border);
+    padding:22px 20px;
+    position:relative;
+    transition: border-color 0.3s;
+  }
+
+  .mode-card:hover { border-color: var(--accent3); }
+
+  .mode-abbr {
+    font-family:'Bebas Neue', sans-serif;
+    font-size:28px;
+    color: var(--accent3);
+    letter-spacing:2px;
+  }
+
+  .mode-name {
+    font-size:10px;
+    color: var(--muted);
+    letter-spacing:2px;
+    margin-bottom:12px;
+    display:block;
+  }
+
+  .mode-desc {
+    font-family:'Crimson Pro', serif;
+    font-size:14px;
+    color: var(--text);
+    line-height:1.5;
+  }
+
+  /* ── LIVE DEMO ── */
+  .demo-box {
+    border:1px solid var(--border);
+    background: var(--panel);
+    padding:40px 40px 48px;
+    position:relative;
+    margin-bottom:70px;
+  }
+
+  .demo-box::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), transparent);
+  }
+
+  .demo-box::after {
+    content:'[ INTERACTIVE DEMO — XOR CIPHER ]';
+    position:absolute;
+    top:-10px; left:32px;
+    font-size:10px;
+    letter-spacing:4px;
+    color: var(--accent3);
+    background: var(--panel);
+    padding:0 8px;
+  }
+
+  .demo-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-bottom:24px;
+  }
+
+  @media(max-width:600px){
+    .demo-grid { grid-template-columns:1fr; }
+    .flow-diagram { flex-wrap:nowrap; }
+  }
+
+  .input-group { display:flex; flex-direction:column; gap:8px; }
+
+  .input-group label {
+    font-size:9px;
+    letter-spacing:4px;
+    color: var(--muted);
+    text-transform:uppercase;
+  }
+
+  .input-group input, .input-group textarea {
+    background: rgba(255,255,255,0.03);
+    border:1px solid var(--border);
+    color:#fff;
+    font-family:'Share Tech Mono', monospace;
+    font-size:14px;
+    padding:12px 16px;
+    outline:none;
+    resize:vertical;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus,
+  .input-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    background: transparent;
+    border:1px solid var(--accent);
+    color: var(--accent);
+    font-family:'Share Tech Mono', monospace;
+    font-size:12px;
+    letter-spacing:3px;
+    padding:14px 32px;
+    cursor:pointer;
+    text-transform:uppercase;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .btn::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin:left;
+    transition: transform 0.25s;
+    z-index:0;
+  }
+
+  .btn:hover::before { transform: scaleX(1); }
+  .btn:hover { color: #000; box-shadow: var(--glow); }
+  .btn span { position:relative; z-index:1; }
+
+  .demo-controls {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .demo-output {
+    flex:1;
+    background: rgba(255,255,255,0.02);
+    border:1px solid var(--border);
+    padding:12px 16px;
+    font-size:13px;
+    color: var(--accent3);
+    word-break:break-all;
+    min-height:46px;
+    display:flex;
+    align-items:center;
+  }
+
+  .demo-note {
+    font-family:'Crimson Pro', serif;
+    font-style:italic;
+    font-size:13px;
+    color: var(--muted);
+    margin-top:16px;
+  }
+
+  /* ── KEY CONCEPTS TABLE ── */
+  .compare-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:70px;
+    font-size:13px;
+  }
+
+  .compare-table th {
+    text-align:left;
+    padding:14px 18px;
+    font-size:9px;
+    letter-spacing:3px;
+    color: var(--muted);
+    border-bottom:1px solid var(--border);
+    text-transform:uppercase;
+  }
+
+  .compare-table td {
+    padding:14px 18px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    vertical-align:top;
+    line-height:1.5;
+  }
+
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .td-key { color: var(--accent); font-style:italic; }
+  .td-sym { color:#fff; }
+  .td-asym { color: var(--muted); }
+
+  .badge {
+    display:inline-block;
+    font-size:9px;
+    padding:2px 8px;
+    letter-spacing:2px;
+    background: rgba(57,255,20,0.08);
+    color: var(--accent3);
+    border:1px solid rgba(57,255,20,0.2);
+  }
+  .badge.warn {
+    background: rgba(255,107,53,0.08);
+    color: var(--accent2);
+    border-color:rgba(255,107,53,0.2);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top:1px solid var(--border);
+    padding-top:32px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:11px;
+    color: var(--muted);
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .reveal {
+    opacity:0;
+    transform:translateY(24px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .reveal.visible {
+    opacity:1;
+    transform:none;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header>
+    <div class="eyebrow">// cryptography systems</div>
+    <h1>SYMMETRIC<br><span>CRYPTOGRAPHY</span></h1>
+    <p class="subtitle">One key to lock them all — and one key to find them.</p>
+    <div class="hero-line"></div>
+  </header>
+
+  <!-- CONCEPT -->
+  <div class="concept-box reveal">
+    <p>
+      Symmetric cryptography is a method of encryption where <strong>the same secret key</strong> is used both to encrypt plaintext into ciphertext and to decrypt that ciphertext back into readable data. Unlike asymmetric systems, there is no public/private key pair — both the sender and receiver must possess and safeguard <strong>the identical key</strong>. This makes it extraordinarily fast and well-suited for encrypting large volumes of data.
+    </p>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section-label reveal">How it works</div>
+
+  <div class="flow-diagram reveal">
+    <div class="flow-node">
+      <span class="fn-icon">📄</span>
+      <span class="fn-label">Input</span>
+      <span class="fn-value">Plaintext</span>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node flow-key">
+      <span class="fn-icon">🔑</span>
+      <span class="fn-label">Secret Key</span>
+      <span class="fn-value">Shared</span>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node flow-cipher">
+      <span class="fn-icon">⚙️</span>
+      <span class="fn-label">Cipher Algorithm</span>
+      <span class="fn-value">Encrypt / Decrypt</span>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node flow-key">
+      <span class="fn-icon">🔑</span>
+      <span class="fn-label">Same Key</span>
+      <span class="fn-value">Shared</span>
+    </div>
+    <div class="flow-arrow">──▶</div>
+    <div class="flow-node">
+      <span class="fn-icon">🔒</span>
+      <span class="fn-label">Output</span>
+      <span class="fn-value">Ciphertext</span>
+    </div>
+  </div>
+
+  <!-- ALGORITHMS -->
+  <div class="section-label reveal">Major Algorithms</div>
+
+  <div class="algo-grid">
+
+    <div class="algo-card reveal" style="--card-accent:#00e5ff;">
+      <div class="algo-bg-num">AES</div>
+      <div class="algo-tag">Block Cipher</div>
+      <div class="algo-name">AES</div>
+      <div class="algo-full">Advanced Encryption Standard</div>
+      <div class="algo-desc">
+        The gold standard of symmetric encryption. Originally called Rijndael, AES operates on 128-bit blocks using substitution-permutation networks. Adopted by NIST in 2001 and used everywhere from TLS to disk encryption.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">128 / 192 / 256 bit</span></div>
+        <div class="stat"><span class="stat-key">Block Size</span><span class="stat-val">128 bit</span></div>
+        <div class="stat"><span class="stat-key">Rounds</span><span class="stat-val">10 / 12 / 14</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:var(--accent3)">✓ Standard</span></div>
+      </div>
+    </div>
+
+    <div class="algo-card reveal" style="--card-accent:#ff6b35; animation-delay:0.1s">
+      <div class="algo-bg-num">DES</div>
+      <div class="algo-tag">Block Cipher</div>
+      <div class="algo-name">3DES</div>
+      <div class="algo-full">Triple Data Encryption Standard</div>
+      <div class="algo-desc">
+        DES, once the US federal standard, was found vulnerable to brute force with its 56-bit key. Triple DES applies DES three times with different keys to extend security, though it is now deprecated in favor of AES.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">112 / 168 bit</span></div>
+        <div class="stat"><span class="stat-key">Block Size</span><span class="stat-val">64 bit</span></div>
+        <div class="stat"><span class="stat-key">Rounds</span><span class="stat-val">48</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:var(--accent2)">⚠ Deprecated</span></div>
+      </div>
+    </div>
+
+    <div class="algo-card reveal" style="--card-accent:#bf5fff; animation-delay:0.2s">
+      <div class="algo-bg-num">RC4</div>
+      <div class="algo-tag">Stream Cipher</div>
+      <div class="algo-name">RC4</div>
+      <div class="algo-full">Rivest Cipher 4</div>
+      <div class="algo-desc">
+        A byte-oriented stream cipher that was widely used in SSL/TLS and WEP. Known for its simplicity and speed, RC4 generates a pseudorandom keystream XOR'd with plaintext. Multiple vulnerabilities have led to its abandonment.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">40 – 2048 bit</span></div>
+        <div class="stat"><span class="stat-key">Type</span><span class="stat-val">Stream</span></div>
+        <div class="stat"><span class="stat-key">Block Size</span><span class="stat-val">N/A</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:var(--accent2)">⚠ Broken</span></div>
+      </div>
+    </div>
+
+    <div class="algo-card reveal" style="--card-accent:#39ff14; animation-delay:0.3s">
+      <div class="algo-bg-num">ChaCha</div>
+      <div class="algo-tag">Stream Cipher</div>
+      <div class="algo-name">ChaCha20</div>
+      <div class="algo-full">ChaCha20-Poly1305</div>
+      <div class="algo-desc">
+        Designed by Daniel Bernstein as a successor to Salsa20. ChaCha20 is a stream cipher used with the Poly1305 authenticator. Preferred by Google for TLS on mobile devices due to its excellent software performance without hardware acceleration.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">256 bit</span></div>
+        <div class="stat"><span class="stat-key">Nonce</span><span class="stat-val">96 bit</span></div>
+        <div class="stat"><span class="stat-key">Rounds</span><span class="stat-val">20</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:var(--accent3)">✓ Recommended</span></div>
+      </div>
+    </div>
+
+    <div class="algo-card reveal" style="--card-accent:#ffd700; animation-delay:0.4s">
+      <div class="algo-bg-num">Blow</div>
+      <div class="algo-tag">Block Cipher</div>
+      <div class="algo-name">Blowfish</div>
+      <div class="algo-full">Blowfish / Twofish</div>
+      <div class="algo-desc">
+        Bruce Schneier's 1993 cipher. Blowfish uses a Feistel network with variable key lengths, known for its fast speed in software. Twofish was a finalist in the AES competition and remains unbroken, though rarely used today.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">32 – 448 bit</span></div>
+        <div class="stat"><span class="stat-key">Block Size</span><span class="stat-val">64 bit</span></div>
+        <div class="stat"><span class="stat-key">Rounds</span><span class="stat-val">16</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:#ffd700)">Legacy</span></div>
+      </div>
+    </div>
+
+    <div class="algo-card reveal" style="--card-accent:#ff4f8b; animation-delay:0.5s">
+      <div class="algo-bg-num">SM4</div>
+      <div class="algo-tag">Block Cipher</div>
+      <div class="algo-name">SM4</div>
+      <div class="algo-full">ShangMi 4 (Chinese National Standard)</div>
+      <div class="algo-desc">
+        China's national symmetric cipher standard, used in WLAN authentication and government systems. Operates on 128-bit blocks with a 128-bit key across 32 rounds using a non-linear substitution-permutation network.
+      </div>
+      <div class="algo-stats">
+        <div class="stat"><span class="stat-key">Key Size</span><span class="stat-val">128 bit</span></div>
+        <div class="stat"><span class="stat-key">Block Size</span><span class="stat-val">128 bit</span></div>
+        <div class="stat"><span class="stat-key">Rounds</span><span class="stat-val">32</span></div>
+        <div class="stat"><span class="stat-key">Status</span><span class="stat-val" style="color:var(--accent3)">✓ National Std</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODES -->
+  <div class="section-label reveal">Modes of Operation</div>
+
+  <div class="modes-grid reveal">
+    <div class="mode-card">
+      <div class="mode-abbr">ECB</div>
+      <span class="mode-name">Electronic Codebook</span>
+      <div class="mode-desc">Each block encrypted independently. Fast but insecure — identical plaintext blocks produce identical ciphertext. Never use for real data.</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-abbr">CBC</div>
+      <span class="mode-name">Cipher Block Chaining</span>
+      <div class="mode-desc">Each block XOR'd with the previous ciphertext before encryption. Requires an IV. Most common historical mode; vulnerable to padding oracle attacks.</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-abbr">CTR</div>
+      <span class="mode-name">Counter Mode</span>
+      <div class="mode-desc">Turns block cipher into a stream cipher. Encrypts an incrementing counter value and XORs it with plaintext. Enables parallel processing.</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-abbr">GCM</div>
+      <span class="mode-name">Galois/Counter Mode</span>
+      <div class="mode-desc">CTR mode combined with GHASH authentication. Provides authenticated encryption (AEAD). The modern recommended mode for AES.</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-abbr">CFB</div>
+      <span class="mode-name">Cipher Feedback</span>
+      <div class="mode-desc">Self-synchronizing stream cipher variant. Can process data smaller than the block size; useful for streaming protocols.</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-abbr">OFB</div>
+      <span class="mode-name">Output Feedback</span>
+      <div class="mode-desc">Pre-generates a keystream independent of plaintext. Bit errors do not propagate but synchronization is critical.</div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE DEMO -->
+  <div class="demo-box reveal">
+    <div class="demo-grid">
+      <div class="input-group">
+        <label>Plaintext Message</label>
+        <textarea id="plaintext" rows="3" placeholder="Type your secret message...">Hello, World!</textarea>
+      </div>
+      <div class="input-group">
+        <label>Secret Key</label>
+        <input type="text" id="keyInput" value="MySecretKey12345" placeholder="Enter your key...">
+      </div>
+    </div>
+
+    <div class="demo-controls">
+      <button class="btn" onclick="encryptDemo()"><span>▶ Encrypt</span></button>
+      <button class="btn" onclick="decryptDemo()" style="border-color:var(--accent2); color:var(--accent2)"><span>◀ Decrypt</span></button>
+      <div class="demo-output" id="demoOutput">// output will appear here</div>
+    </div>
+
+    <p class="demo-note">⚠ This demo uses a simple XOR stream cipher for illustration only. Never use XOR cipher for real-world security. Use AES-GCM or ChaCha20-Poly1305.</p>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="section-label reveal">Symmetric vs Asymmetric</div>
+
+  <table class="compare-table reveal">
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>Symmetric</th>
+        <th>Asymmetric</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-key">Keys Used</td>
+        <td class="td-sym">Single shared key</td>
+        <td class="td-asym">Public + Private key pair</td>
+      </tr>
+      <tr>
+        <td class="td-key">Speed</td>
+        <td class="td-sym"><span class="badge">Fast</span></td>
+        <td class="td-asym"><span class="badge warn">Slow (1000×)</span></td>
+      </tr>
+      <tr>
+        <td class="td-key">Key Distribution</td>
+        <td class="td-sym">Requires secure channel</td>
+        <td class="td-asym">Public key can be shared openly</td>
+      </tr>
+      <tr>
+        <td class="td-key">Use Case</td>
+        <td class="td-sym">Bulk data encryption, disk/file encryption</td>
+        <td class="td-asym">Key exchange, digital signatures, TLS handshake</td>
+      </tr>
+      <tr>
+        <td class="td-key">Key Length</td>
+        <td class="td-sym">128 – 256 bits (AES)</td>
+        <td class="td-asym">2048 – 4096 bits (RSA)</td>
+      </tr>
+      <tr>
+        <td class="td-key">Examples</td>
+        <td class="td-sym">AES, ChaCha20, 3DES</td>
+        <td class="td-asym">RSA, ECC, Diffie-Hellman</td>
+      </tr>
+      <tr>
+        <td class="td-key">Hybrid Usage</td>
+        <td colspan="2" style="color:var(--accent); font-style:italic;">TLS combines both: asymmetric for key exchange → symmetric for bulk data</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- FOOTER -->
+  <footer class="reveal">
+    <div>// <strong>SYMMETRIC CRYPTOGRAPHY</strong> — reference page</div>
+    <div>Designed for educational purposes</div>
+  </footer>
+
+</div>
+
+<script>
+  // ── XOR Demo ──
+  function xorCipher(text, key) {
+    let result = '';
+    for (let i = 0; i < text.length; i++) {
+      result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+    }
+    return result;
+  }
+
+  function toHex(str) {
+    return Array.from(str).map(c => c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(' ');
+  }
+
+  function encryptDemo() {
+    const pt = document.getElementById('plaintext').value;
+    const key = document.getElementById('keyInput').value;
+    if (!pt || !key) return;
+    const cipher = xorCipher(pt, key);
+    document.getElementById('demoOutput').textContent = 'CIPHERTEXT (hex): ' + toHex(cipher);
+  }
+
+  function decryptDemo() {
+    const out = document.getElementById('demoOutput').textContent;
+    const key = document.getElementById('keyInput').value;
+    if (!out.startsWith('CIPHERTEXT (hex):')) {
+      document.getElementById('demoOutput').textContent = '// encrypt something first';
+      return;
+    }
+    const hexPart = out.replace('CIPHERTEXT (hex): ', '').trim();
+    const bytes = hexPart.split(' ').map(h => parseInt(h, 16));
+    const raw = String.fromCharCode(...bytes);
+    const plain = xorCipher(raw, key);
+    document.getElementById('demoOutput').textContent = 'DECRYPTED: ' + plain;
+  }
+
+  // ── Scroll reveal ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
